@@ -16,7 +16,11 @@ Joint-Embedding Predictive Architectures (JEPA) are designed to build world mode
 
 ## 1. Introduction: The World Model as a Causal Engine
 
-Merging the **connectionist** world of deep learning with the **symbolic/causal** world of Pearl's Structural Causal Models (SCMs) is one of the central challenges in current AI research. JEPA sits at the heart of this intersection. In a JEPA architecture, the goal is not to predict pixels but to build a robust **world model** (a latent representation of how the environment evolves based on an agent's actions). The central question of this article is whether that world model captures mere statistical associations or discovers genuine causal structure.
+Merging the **connectionist** world of deep learning with the **symbolic/causal** world of Pearl's Structural Causal Models (SCMs) is one of the central challenges in current AI research. JEPA sits at the heart of this intersection.
+
+| ![Judea Pearl](https://bayes.cs.ucla.edu/jp-seas-2018.jpg) | ![Yann LeCun](https://upload.wikimedia.org/wikipedia/commons/8/8e/Laura_Chaubard_%26_Yann_Le_Cun_-_2024_%2853814052697%29_%28cropped%29.jpg) |
+|:---:|:---:|
+| **Judea Pearl** — Turing Award 2011, founder of the causal inference framework (SCMs, $do$-calculus, Ladder of Causation). | **Yann LeCun** — Turing Award 2018, architect of JEPA and the vision of self-supervised world models. | In a JEPA architecture, the goal is not to predict pixels but to build a robust **world model** (a latent representation of how the environment evolves based on an agent's actions). The central question of this article is whether that world model captures mere statistical associations or discovers genuine causal structure.
 
 [Atari Breakout](https://gymnasium.farama.org/v0.26.3/environments/atari/breakout/) provides an ideal case study. The player controls a paddle at the bottom of the screen, bouncing a ball upward to destroy rows of colored bricks. The game is simple to describe but rich in causal structure: the paddle's position determines whether the ball bounces or falls, the angle of contact determines the ball's trajectory, and the ball's trajectory determines which bricks are destroyed.
 
@@ -40,7 +44,7 @@ graph LR
 
 The game also contains confounders (the ball's position influences both the agent's heuristic policy and the future state), irrelevant variables (the score counter, background pixels), and delayed causal chains (ball $\rightarrow$ brick $\rightarrow$ score). This makes it a compact but rigorous testbed for studying the causal properties of a learned world model.
 
-Before turning to the Breakout case study, we introduce the two foundational frameworks that underpin the analysis. Section 2 presents Pearl's **Structural Causal Models** and the **Ladder of Causation**. Section 3 reviews the standard **steps of causal inference** (from model specification through sensitivity analysis) that any causal analysis must follow. With these tools in hand, we examine how the **data collection strategy** determines the quality of causal information available to the model (Section 4) and how a naive strategy introduces **spurious correlations** (Section 5). We then analyze JEPA's internal mechanisms (**masking**, **latent prediction**, and **slot attention**) and their role in causal discovery (Section 6). The theoretical core of the article (Section 7) formalizes the correspondence between JEPA's operations and Pearl's $do$-calculus, including a precise statement of the identification limits. Finally, we show how **intrinsic curiosity** drives an agent to autonomously climb Pearl's Ladder of Causation (Section 8) and how JEPA's invariance-seeking nature solves the **Noisy TV problem** through implicit $d$-separation (Section 9).
+Before turning to the Breakout case study, we introduce the two foundational frameworks that underpin the analysis. Section 2 presents Pearl's **Structural Causal Models** and the **Ladder of Causation**. Section 3 reviews the standard **steps of causal inference** (from model specification through sensitivity analysis) that any causal analysis must follow. With these tools in hand, we examine how the **data collection strategy** determines the quality of causal information available to the model (Section 4) and how a naive strategy introduces **spurious correlations** (Section 5). We then analyze JEPA's internal mechanisms (**masking**, **latent prediction**, and **slot attention**) and their role in causal discovery (Section 6). The theoretical core of the article (Section 7) formalizes the correspondence between JEPA's operations and Pearl's $do$-calculus, including a precise statement of the identification limits. Finally, we show how **intrinsic curiosity** drives an agent to autonomously climb Pearl's Ladder of Causation (Section 8) and how JEPA's invariance-seeking nature solves the **CRT noise problem** (scan-line jitter as a causally irrelevant distractor) through implicit $d$-separation (Section 9).
 
 ---
 
@@ -462,19 +466,19 @@ The deep insight is that the agent is not "chasing a high score." It is **chasin
 
 ---
 
-## 9. The Noisy TV Problem and Causal Irrelevance
+## 9. The CRT Noise Problem and Causal Irrelevance
 
 ### 9.1 Why JEPA Walks Away from Noise
 
-The "Noisy TV" problem is the Achilles' heel of classical curiosity-based reinforcement learning. An agent rewarded for finding unpredictable things will stand in front of a TV screen flickering with random white noise forever, because the next frame is always a "surprise."
+Atari games were played on CRT televisions driven by analog video signals. These signals routinely produced **scan-line jitter**: drifting horizontal bands, static interference, and luminance flicker overlaid on the game image. Crucially, these artifacts are generated by the display hardware's signal path, not by the game engine. The ball, paddle, and bricks are entirely unaffected by scan-line noise. Yet a curiosity-driven agent that rewards itself for encountering "surprising" observations might waste all its capacity encoding these shifting patterns, because their positions change unpredictably frame-to-frame. This is the Breakout-native manifestation of the classic "Noisy TV" problem from the RL literature (Burda et al., 2018), and it is the Achilles' heel of prediction-error curiosity.
 
-JEPA solves this because it is **invariance-seeking**. Random noise has zero mutual information with the past ($z_t$) or the action ($a_t$). Since the encoder is trained to help the predictor succeed, it eventually decides that the noise is "un-encodable" junk. It maps the Noisy TV pixels to a constant "null" vector in the latent space. Because a constant is perfectly predictable, the prediction error drops to **zero**. The agent gets bored and walks away.
+JEPA solves this because it is **invariance-seeking**. The scan-line artifacts have zero mutual information with the past latent state ($z_t$) or the action ($a_t$). Since the encoder is trained to help the predictor succeed, it eventually decides that the CRT interference is "un-encodable" junk. It maps the scan-line pixels to a constant "null" vector in the latent space. Because a constant is perfectly predictable, the prediction error drops to **zero**. The agent gets bored and walks away.
 
 ### 9.2 The Pearlian Equivalent: Exogenous Variables, $d$-Separation, and PIM
 
-In the Pearlian framework, the Noisy TV problem is a question of **identifying the boundaries of the causal system.**
+In the Pearlian framework, the CRT noise problem is a question of **identifying the boundaries of the causal system.**
 
-**Exogenous noise ($U$).** In Pearl's framework, variables are either endogenous (part of the system, like the Ball and Paddle) or exogenous (external noise sources, like $U$). A Noisy TV is a variable $N$ where $N = f(U_n)$. There are no arrows from the Action ($A$) to $N$, and no arrows from $N$ to the Ball ($S_b$). In the DAG, the Noisy TV is an **isolated node.**
+**Exogenous noise ($U$).** In Pearl's framework, variables are either endogenous (part of the system, like the Ball and Paddle) or exogenous (external noise sources, like $U$). CRT scan-line jitter is a variable $N_{\text{CRT}}$ where $N_{\text{CRT}} = f(U_{\text{signal}})$: a deterministic function of the analog signal noise, which is itself exogenous to the game engine. There are no arrows from the Action ($A$) to $N_{\text{CRT}}$, and no arrows from $N_{\text{CRT}}$ to the Ball ($S_b$). In the DAG, the scan-line noise is an **isolated node.**
 
 ```mermaid
 graph LR
@@ -486,11 +490,11 @@ graph LR
     end
 
     subgraph Isolated
-        U_n["U_n (exogenous noise)"] --> N["Noisy TV (N)"]
+        U_signal["U_signal (analog noise)"] --> N_CRT["CRT Scan-Lines (N_CRT)"]
     end
 
-    style N fill:#ff6666,stroke:#cc0000,color:#000
-    style U_n fill:#ff9999,stroke:#cc0000,color:#000
+    style N_CRT fill:#ff6666,stroke:#cc0000,color:#000
+    style U_signal fill:#ff9999,stroke:#cc0000,color:#000
     style A fill:#66bb6a,stroke:#2e7d32,color:#000
     style P fill:#66bb6a,stroke:#2e7d32,color:#000
     style C fill:#66bb6a,stroke:#2e7d32,color:#000
@@ -498,29 +502,29 @@ graph LR
     style Bk fill:#66bb6a,stroke:#2e7d32,color:#000
 ```
 
-The Noisy TV ($N$) is completely disconnected from the Breakout causal system. No directed path connects $A$ to $N$ or $N$ to $S_b$, making them $d$-separated by definition.
+The CRT scan-line noise ($N_{\text{CRT}}$) is completely disconnected from the Breakout causal system. No directed path connects $A$ to $N_{\text{CRT}}$ or $N_{\text{CRT}}$ to $S_b$, making them $d$-separated by definition.
 
-**$d$-separation.** Pearl uses the concept of $d$-separation to determine if two variables are independent given the observed data. If $N$ (Noise) is $d$-separated from $A$ (Action) and $Z$ (State), it is causally irrelevant. JEPA's latent space is essentially a **discovery engine for $d$-connected components.** It only allocates "slots" to variables that are $d$-connected to the agent's agency ($a_t$) or the transition dynamics ($z_{t+1}$).
+**$d$-separation.** Pearl uses the concept of $d$-separation to determine if two variables are independent given the observed data. If $N_{\text{CRT}}$ (scan-line noise) is $d$-separated from $A$ (Action) and $Z$ (State), it is causally irrelevant. JEPA's latent space is essentially a **discovery engine for $d$-connected components.** It only allocates "slots" to variables that are $d$-connected to the agent's agency ($a_t$) or the transition dynamics ($z_{t+1}$).
 
-**The Principle of Independent Mechanisms (PIM).** A core tenet of modern causality (often cited by Scholkopf and Pearl) states that the causal world is composed of independent modules. The "mechanism" of the TV noise is completely independent of the "mechanism" of the Breakout physics. JEPA's loss function (specifically the information bottleneck) forces it to ignore independent mechanisms that do not help it predict the *consequences* of its own actions.
+**The Principle of Independent Mechanisms (PIM).** A core tenet of modern causality (often cited by Scholkopf and Pearl) states that the causal world is composed of independent modules. The "mechanism" of the CRT signal noise is completely independent of the "mechanism" of the Breakout game physics. JEPA's loss function (specifically the information bottleneck) forces it to ignore independent mechanisms that do not help it predict the *consequences* of its own actions.
 
 | Concept | Pearlian Framework (Symbolic) | JEPA Framework (Latent) |
 | :--- | :--- | :--- |
-| **The "TV"** | An isolated node $N$ in the DAG. | A high-entropy, low-mutual-information signal. |
+| **CRT Noise** | An isolated node $N_{\text{CRT}}$ in the DAG. | A high-entropy, low-mutual-information signal (scan-line jitter). |
 | **Why ignore it?** | It is **$d$-separated** from the reward and the action. | It is **unpredictable**, so the encoder "collapses" it to save capacity. |
 | **Selection Criterion** | **Faithfulness:** We only care about variables that show causal dependency. | **Predictive Power:** We only care about latents predictable by $a_t$. |
 | **The Goal** | Find the **Minimal Causal Circuit.** | Build a **Minimal World Model.** |
 
 ### 9.3 The Minimal Causal Circuit
 
-The "Noisy TV" is a Faithfulness violation in reverse. In causality, we assume that if two things are correlated, there is a reason. The Noisy TV has *no* correlations with anything else.
+The CRT scan-line jitter is a Faithfulness violation in reverse. In causality, we assume that if two things are correlated, there is a reason. The scan-line noise has *no* correlations with anything else.
 
 By following Strategy D (tracking the ball), the JEPA model is provided with a "Causal North Star." The model observes three tiers of correlation:
 1. **Action $\leftrightarrow$ Paddle** (Strong Correlation)
 2. **Paddle + Ball $\leftrightarrow$ Bounce** (Conditional Correlation)
-3. **Action $\leftrightarrow$ TV Noise** (Zero Correlation)
+3. **Action $\leftrightarrow$ CRT Scan-Lines** (Zero Correlation)
 
-Because JEPA is looking for the "Minimal Causal Circuit" to explain the world, it keeps (1) and (2) and discards (3). JEPA ignores the Noisy TV for the same reason a scientist ignores the color of their socks while studying gravity: **it has no causal power within the system being modeled.**
+Because JEPA is looking for the "Minimal Causal Circuit" to explain the world, it keeps (1) and (2) and discards (3). JEPA ignores the CRT interference for the same reason a scientist ignores the color of their socks while studying gravity: **it has no causal power within the system being modeled.**
 
 ---
 
@@ -533,7 +537,7 @@ The analysis above identifies several ways in which JEPA performs implicit causa
 - **Autonomous causal discovery from raw pixels.** Through slot attention and sensitivity analysis, JEPA discovers the "nodes" (objects) and "edges" (causal links) of a DAG without a human drawing the graph.
 - **Implicit Pearlian operations.** Interventional noise implements the $do$-operator; latent masking tests for sufficiency and necessity; the information bottleneck performs implicit $d$-separation.
 - **Data-efficient learning.** A focused data collection strategy (Strategy D with dithering) maximizes the density of causal events, dramatically reducing the data needed to learn the transition dynamics.
-- **Natural solution to the Noisy TV problem.** JEPA's invariance-seeking encoder filters out causally irrelevant variables without explicit causal reasoning.
+- **Natural solution to the CRT noise problem.** JEPA's invariance-seeking encoder filters out causally irrelevant variables (like scan-line jitter) without explicit causal reasoning.
 - **Curiosity-driven Ladder climbing.** The prediction error signal naturally drives the agent from Rung 1 (Association) through Rung 2 (Intervention) toward Rung 3 (Counterfactuals), without explicit reward shaping.
 
 ### 10.2 The Limits
