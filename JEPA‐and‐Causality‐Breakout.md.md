@@ -26,6 +26,14 @@ Merging the **connectionist** world of deep learning with the **symbolic/causal*
 
 This environment has a clear Directed Acyclic Graph (DAG):
 
+```mermaid
+graph LR
+    A["Action (A)"] --> Xp["Paddle Position (X_p)"]
+    Xp --> C["Collision Event (C)"]
+    Sb["Ball State (S_b)"] --> C
+    C --> Sb2["Future Ball State (S'_b)"]
+```
+
 1. **Action ($A$)** $\rightarrow$ **Paddle Position ($X_p$)**
 2. **Paddle Position ($X_p$)** + **Ball State ($S_b$)** $\rightarrow$ **Collision Event ($C$)**
 3. **Collision Event ($C$)** $\rightarrow$ **Future Ball State ($S'_b$)**
@@ -195,6 +203,22 @@ The planning failure is severe: later, when the model is used to plan and the ag
 
 In Pearlian terms, Strategy D introduces a **back-door path**. The ball's position ($X_b$) causes the agent's action ($A$) via the heuristic, and the action causes the paddle position ($X_p$). The result is: $S_b \leftarrow \text{Heuristic} \rightarrow A \rightarrow X_p$, creating a non-causal path from the ball's state to the paddle.
 
+```mermaid
+graph LR
+    Sb["Ball State (S_b)"] -->|"observes"| H["Heuristic"]
+    H -->|"chooses"| A["Action (A)"]
+    A --> Xp["Paddle Position (X_p)"]
+    Xp --> C["Collision (C)"]
+    Sb --> C
+    C --> Sb2["Future Ball State (S'_b)"]
+
+    style H fill:#f96,stroke:#333
+    linkStyle 0 stroke:#f96,stroke-width:2px
+    linkStyle 1 stroke:#f96,stroke-width:2px
+```
+
+*The orange path ($S_b \to \text{Heuristic} \to A \to X_p$) is the back-door path that creates spurious correlation between the action and the ball.*
+
 ### 5.2 JEPA's Architectural Defenses
 
 JEPA has several "first principles" defenses against this leakage:
@@ -319,9 +343,29 @@ The key insight is that JEPA learns the world is composed of **independent mecha
 
 In the Pearlian framework, the $do$-operator is a mathematical surgery on the DAG. In a standard observational setting, suppose $Z$ (Ball position) causes both $X$ (Paddle movement via the heuristic) and $Y$ (Future Ball position):
 
+```mermaid
+graph LR
+    subgraph "Observational (confounded)"
+        Z1["Z (Ball)"] --> X1["X (Paddle)"]
+        Z1 --> Y1["Y (Future Ball)"]
+    end
+```
+
 $$P(X, Y, Z) = P(Z)P(X|Z)P(Y|Z)$$
 
 When we apply $do(X = x)$, we perform **graph surgery**: we delete all incoming arrows to $X$. The variable $X$ is no longer determined by its parents (the Ball $Z$); it is set by an external force.
+
+```mermaid
+graph LR
+    subgraph "Interventional: do(X = x)"
+        Z2["Z (Ball)"] -.->|"deleted"| X2["X (Paddle)"]
+        Z2 --> Y2["Y (Future Ball)"]
+        E["External Force"] ==>|"sets"| X2
+    end
+
+    style E fill:#4a9,stroke:#333
+    linkStyle 0 stroke:#ccc,stroke-width:1px,stroke-dasharray:5
+```
 
 **The truncated factorization becomes:**
 
@@ -384,6 +428,15 @@ In a standard RL agent, "curiosity" is often just a bonus for visiting new pixel
 
 $$A \to \text{Paddle Position} \to \text{Ball Angle} \to \text{Brick Disappearance}$$
 
+```mermaid
+graph LR
+    A["Action (A)"] --> P["Paddle Position"]
+    P --> BA["Ball Angle"]
+    BA --> BD["Brick Disappearance"]
+
+    style BD fill:#f66,stroke:#333
+```
+
 This is the discovery of a new **edge** in the DAG.
 
 **Rung 3: Counterfactuals (Credit Assignment).** Now the agent can perform "mental rollouts." The ball breaks a brick. The agent asks its JEPA predictor: *"If I had moved the paddle 5 pixels to the right ($a'$), would that brick still be there?"* The model predicts the ball would have missed. This validates the causal link. The agent now "knows" (in its latent weights) that its action was the *cause* of the brick breaking.
@@ -422,6 +475,30 @@ JEPA solves this because it is **invariance-seeking**. Random noise has zero mut
 In the Pearlian framework, the Noisy TV problem is a question of **identifying the boundaries of the causal system.**
 
 **Exogenous noise ($U$).** In Pearl's framework, variables are either endogenous (part of the system, like the Ball and Paddle) or exogenous (external noise sources, like $U$). A Noisy TV is a variable $N$ where $N = f(U_n)$. There are no arrows from the Action ($A$) to $N$, and no arrows from $N$ to the Ball ($S_b$). In the DAG, the Noisy TV is an **isolated node.**
+
+```mermaid
+graph LR
+    subgraph Causal System
+        A["Action (a_t)"] --> P["Paddle"]
+        P --> C["Collision"]
+        C --> B["Ball (S_b)"]
+        B --> Bk["Brick"]
+    end
+
+    subgraph Isolated
+        U_n["U_n (exogenous noise)"] --> N["Noisy TV (N)"]
+    end
+
+    style N fill:#ff6666,stroke:#cc0000,color:#000
+    style U_n fill:#ff9999,stroke:#cc0000,color:#000
+    style A fill:#66bb6a,stroke:#2e7d32,color:#000
+    style P fill:#66bb6a,stroke:#2e7d32,color:#000
+    style C fill:#66bb6a,stroke:#2e7d32,color:#000
+    style B fill:#66bb6a,stroke:#2e7d32,color:#000
+    style Bk fill:#66bb6a,stroke:#2e7d32,color:#000
+```
+
+The Noisy TV ($N$) is completely disconnected from the Breakout causal system. No directed path connects $A$ to $N$ or $N$ to $S_b$, making them $d$-separated by definition.
 
 **$d$-separation.** Pearl uses the concept of $d$-separation to determine if two variables are independent given the observed data. If $N$ (Noise) is $d$-separated from $A$ (Action) and $Z$ (State), it is causally irrelevant. JEPA's latent space is essentially a **discovery engine for $d$-connected components.** It only allocates "slots" to variables that are $d$-connected to the agent's agency ($a_t$) or the transition dynamics ($z_{t+1}$).
 
