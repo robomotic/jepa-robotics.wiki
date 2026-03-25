@@ -18,9 +18,11 @@ Joint-Embedding Predictive Architectures (JEPA) are designed to build world mode
 
 Merging the **connectionist** world of deep learning with the **symbolic/causal** world of Pearl's Structural Causal Models (SCMs) is one of the central challenges in current AI research. JEPA sits at the heart of this intersection.
 
-| ![Judea Pearl](https://bayes.cs.ucla.edu/jp-seas-2018.jpg) | ![Yann LeCun](https://upload.wikimedia.org/wikipedia/commons/8/8e/Laura_Chaubard_%26_Yann_Le_Cun_-_2024_%2853814052697%29_%28cropped%29.jpg) |
+| <img src="https://bayes.cs.ucla.edu/jp-seas-2018.jpg" alt="Judea Pearl" width="300"> | <img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/Laura_Chaubard_%26_Yann_Le_Cun_-_2024_%2853814052697%29_%28cropped%29.jpg" alt="Yann LeCun" width="300"> |
 |:---:|:---:|
-| **Judea Pearl** — Turing Award 2011, founder of the causal inference framework (SCMs, $do$-calculus, Ladder of Causation). | **Yann LeCun** — Turing Award 2018, architect of JEPA and the vision of self-supervised world models. | In a JEPA architecture, the goal is not to predict pixels but to build a robust **world model** (a latent representation of how the environment evolves based on an agent's actions). The central question of this article is whether that world model captures mere statistical associations or discovers genuine causal structure.
+| **Judea Pearl** — Turing Award 2011, founder of the causal inference framework (SCMs, $do$-calculus, Ladder of Causation). | **Yann LeCun** — Turing Award 2018, architect of JEPA and the vision of self-supervised world models. |
+
+In a JEPA architecture, the goal is not to predict pixels but to build a robust **world model** (a latent representation of how the environment evolves based on an agent's actions). The central question of this article is whether that world model captures mere statistical associations or discovers genuine causal structure.
 
 [Atari Breakout](https://gymnasium.farama.org/v0.26.3/environments/atari/breakout/) provides an ideal case study. The player controls a paddle at the bottom of the screen, bouncing a ball upward to destroy rows of colored bricks. The game is simple to describe but rich in causal structure: the paddle's position determines whether the ball bounces or falls, the angle of contact determines the ball's trajectory, and the ball's trajectory determines which bricks are destroyed.
 
