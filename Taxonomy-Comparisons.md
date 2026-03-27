@@ -1,15 +1,15 @@
-# The Great Taxonomy War: Navigating Physical AI
+# Opinions on World Models Classifications and Taxonomization
 
-When attempting to categorize the rapidly evolving field of **World Models** and **Physical AI**, two prominent frameworks have emerged on this wiki:
-1. [[Taxonomy-by-zhuokaiz.md]] – A landscape mapped by **industry bets and computational paradigms**.
-2. [[Taxonomy-Chris-Paxton.md]] – A landscape mapped by **mathematical formulations of dynamics and control**.
+When attempting to categorize the rapidly evolving field of **World Models** and **Physical AI**, I have found two prominent frameworks online:
+1. [Taxonomy-by-zhuokaiz](https://github.com/robomotic/jepa-robotics/wiki/Taxonomy-by-zhuokaiz): A landscape mapped by **industry bets and computational paradigms**.
+2. [Taxonomy-Chris-Paxton](https://github.com/robomotic/jepa-robotics/wiki/Taxonomy-Chris-Paxton): A landscape mapped by **mathematical formulations of dynamics and control**.
 
-While both attempt to map the same territory—teaching AI to understand and interact with the physical world—they do so through completely different lenses.
+While both attempt to map the same territory (teaching AI to understand and interact with the physical world), they do so through completely different lenses.
 
 ---
 
-## 1. The "Zhuokaiz" Perspective: The Industry & Philosophical Lens
-Zhuokaiz groups approaches based on macro-level architectural philosophies and the central "bets" companies are making regarding the nature of intelligence.
+## 1. The "Zhuokai Zhao" Perspective: The Industry & Philosophical Lens
+Zhuokai Zhao groups approaches based on macro-level architectural philosophies and the central "bets" companies are making regarding the nature of intelligence.
 
 **Key Groupings:**
 - **JEPA (AMI Labs):** The bet on abstract latent-space prediction (avoiding pixel reconstruction).
@@ -36,7 +36,7 @@ Chris Paxton approaches the problem from a robotics and control theory standpoin
 
 ## Direct Comparison
 
-| Feature/Concept | Zhuokaiz's Taxonomy | Chris Paxton's Taxonomy |
+| Feature/Concept | Zhuokai Zhao's Taxonomy | Chris Paxton's Taxonomy |
 | :--- | :--- | :--- |
 | **Primary Organizing Principle** | Organizational Philosophy & Architecture Types | Mathematical Formulation of State ($x$) & Action ($a$) |
 | **Number of Primary Bins** | 5 Categories | 3 Formulations |
@@ -49,11 +49,11 @@ Chris Paxton approaches the problem from a robotics and control theory standpoin
 
 ## Synthesis: Where They Intersect
 
-The two taxonomies are not mutually exclusive; rather, **Zhuokaiz's categories often map onto the mathematical formulations described by Paxton.**
+The two taxonomies are not mutually exclusive; rather, **Zhuokai Zhao's categories often map onto the mathematical formulations described by Paxton.**
 
 For instance:
-- **Zhuokaiz’s "JEPA"** and the **RL-branch of "Learned Simulation" (Dreamer)** both fall firmly under **Paxton's "Action-Conditioned Models"**. Even though Zhuokaiz separates them based on company lineage and downstream use (pure prediction vs RL policy), Paxton unites them because both explicitly condition their rollout on an action vector $f(x,a)$.
-- **Zhuokaiz’s "Learned Simulation (Video-generation lineage)"** closely aligns with **Paxton's "Video World Models with Inverse Dynamics."** The video models generate the visual future, and the downstream robotics tasks require inverse dynamics to extract the control logic.
-- **Both acknowledge a "new wave"**: What Paxton calls **Joint World Action Models (WAMs)** represents the bleeding edge of models trying to fuse deep generation with action prediction—a space NVIDIA Cosmos (from Zhuokaiz's list) is aggressively targeting with its new reasoning and transfer microservices.
+- **Zhuokai Zhao’s "JEPA"** and the **RL-branch of "Learned Simulation" (Dreamer)** both fall firmly under **Paxton's "Action-Conditioned Models"**. Even though Zhuokai Zhao separates them based on company lineage and downstream use (pure prediction vs RL policy), Paxton unites them because both explicitly condition their rollout on an action vector $f(x,a)$.
+- **Zhuokai Zhao’s "Learned Simulation (Video-generation lineage)"** closely aligns with **Paxton's "Video World Models with Inverse Dynamics."** The video models generate the visual future, and the downstream robotics tasks require inverse dynamics to extract the control logic.
+- **Both acknowledge a "new wave"**: What Paxton calls **Joint World Action Models (WAMs)** represents the bleeding edge of models trying to fuse deep generation with action prediction. This is a space NVIDIA Cosmos (from Zhuokai Zhao's list) is aggressively targeting with its new reasoning and transfer microservices.
 
-Ultimately, navigating Physical AI requires both lenses: you need **Zhuokaiz's map** to understand where the capital and computational philosophies are flowing, and **Paxton's map** to understand how the equations are actually wired to the robot's motors.
+Ultimately, navigating Physical AI requires both lenses: you need **Zhuokai Zhao's map** to understand where the capital and computational philosophies are flowing, and **Paxton's map** to understand how the equations are actually wired to the robot's motors.
