@@ -36,10 +36,11 @@ By optimizing for the average performance across all these different versions of
 * **Cheap Data:** It is much easier to randomize a variable in code than it is to build physical testing environments.
 
 ### The Cons: Can you have "Too Much" Randomization?
-Randomizing too much creates two specific effects that can ruin performance:
+Randomizing too much creates three specific effects that can ruin performance:
 
 1. **The Robustness-Optimality Trade-off (Conservativeness):** If you randomize friction from "ice" to "sand," the robot learns a policy that is safe for both, but it becomes "timid" or "lazy." It prioritizes not falling over so much that it forgets to actually reach the goal quickly (e.g. painfully slow on sand).
 2. **The "Unlearnability" Problem:** If the variance of the dynamics $\sigma_{\mu}^2$ is too high, the signal-to-noise ratio for the policy gradient drops. The agent fails to converge because the environment effectively becomes **stochastic noise**.
+3. **The Spurious Correlation (Causal Shortcut) Trap:** As demonstrated by **Di Prodi (2026)** in *[Mind the Ladder: A Benchmark for Level 1-3 Causal Reasoning in World Models](https://doi.org/10.5281/zenodo.19889190)*, domain randomization can cause latent world models (such as JEPAs) to latch onto spurious visual or environmental confounders (such as global room color) that perfectly correlate with a physical mechanism during training. Because the model is never exposed to counterfactual interventions (e.g. seeing a teleport active in a room of a different color), it builds an incorrect causal graph. Standard surprise-based evaluation metrics fail to expose this, requiring Level 3 counterfactual probing to verify true causal disentanglement.
 
 ## Mathematical Limitations
 
